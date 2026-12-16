@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Shop Products — UrbanCart{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1>{% if selected_category %}{{ selected_category.name }}{% else %}All Products{% endif %}</h1>
+        <p>
+          {% if query %}
+            Showing {{ total_results }} result{{ total_results|pluralize }} for "{{ query }}"
+          {% elif selected_category and selected_category.description %}
+            {{ selected_category.description }}
+          {% else %}
+            {{ total_results }} product{{ total_results|pluralize }} available in our store
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="shop-layout">
+      <aside class="filter-panel">
+        <h3>Categories</h3>
+        <ul class="filter-list">
+          <li>
+            <a href="{% url 'store:product_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}" class="{% if not selected_category %}active{% endif %}">
+              <span>All Categories</span>
+            </a>
+          </li>
+          {% for cat in categories %}
+            <li>
+              <a
+                href="{% url 'store:product_list' %}?category={{ cat.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}"
+                class="{% if selected_category and selected_category.pk == cat.pk %}active{% endif %}"
+              >
+                <span>{{ cat.name }}</span>
+                <span style="font-size: 0.8rem; color: var(--muted);">{{ cat.active_product_count }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <h3>Availability</h3>
+        <form method="get" action="{% url 'store:product_list' %}">
+          {% if query %}<input type="hidden" name="q" value="{{ query }}" />{% endif %}
+          {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}" />{% endif %}
+          {% if sort_by %}<input type="hidden" name="sort" value="{{ sort_by }}" />{% endif %}
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; margin-bottom: 14px;">
+            <input type="checkbox" name="in_stock" value="1" {% if in_stock_only %}checked{% endif %} onchange="this.form.submit()" />
+            <span>In stock only</span>
+          </label>
+        </form>
+
+        {% if query or selected_category or in_stock_only %}
+          <a href="{% url 'store:product_list' %}" class="btn btn-outline btn-sm btn-block">Reset Filters</a>
+        {% endif %}
+      </aside>
+
+      <div>
+        <div class="shop-toolbar">
+          <span style="font-size: 0.9rem; color: var(--muted);">
+            Showing <strong>{{ products|length }}</strong> of <strong>{{ total_results }}</strong> products
+          </span>
+
+          <form method="get" action="{% url 'store:product_list' %}" style="display: flex; align-items: center; gap: 10px;">
+            {% if query %}<input type="hidden" name="q" value="{{ query }}" />{% endif %}
+            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}" />{% endif %}
+            {% if in_stock_only %}<input type="hidden" name="in_stock" value="1" />{% endif %}
+            <label for="sortSelect" style="font-size: 0.86rem; font-weight: 600; color: var(--muted);">Sort by:</label>
+            <select id="sortSelect" name="sort" class="form-control" style="width: auto; padding: 7px 12px;" onchange="this.form.submit()">
+              <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+              <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+              <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+              <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
+            </select>
+          </form>
+        </div>
+
+        {% if products %}
+          <div class="product-grid">
+            {% for product in products %}
+              {% include "store/_product_card.html" %}
+            {% endfor %}
+          </div>
+
+          {% if page_obj.has_other_pages %}
+            <div class="pagination">
+              {% if page_obj.has_previous %}
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}">&laquo; Prev</a>
+              {% endif %}
+              {% for num in page_obj.paginator.page_range %}
+                <a class="page-link {% if page_obj.number == num %}active{% endif %}" href="?page={{ num }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}">{{ num }}</a>
+              {% endfor %}
+              {% if page_obj.has_next %}
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}{% if in_stock_only %}&in_stock=1{% endif %}">Next &raquo;</a>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="empty-state">
+            <h3>No matching products found</h3>
+            <p>Try adjusting your search keywords or clearing your category filters.</p>
+            <a href="{% url 'store:product_list' %}" class="btn btn-primary">View All Products</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
