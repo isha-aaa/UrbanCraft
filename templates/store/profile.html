@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile — UrbanCart{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1>My Profile</h1>
+        <p>Manage your contact details and default shipping address.</p>
+      </div>
+      <a href="{% url 'store:order_list' %}" class="btn btn-outline btn-sm">View All Orders</a>
+    </div>
+
+    <div class="two-col-layout">
+      <div class="card">
+        <h2 class="card-title">Account Information</h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="{{ form.first_name.id_for_label }}">First Name</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div class="form-errors">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<div class="form-errors">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.email.id_for_label }}">Email Address</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="form-errors">{{ form.email.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.phone.id_for_label }}">Phone Number</label>
+              {{ form.phone }}
+            </div>
+            <div class="form-group full">
+              <label for="{{ form.address.id_for_label }}">Default Shipping Address</label>
+              {{ form.address }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.city.id_for_label }}">City</label>
+              {{ form.city }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.postal_code.id_for_label }}">Postal Code</label>
+              {{ form.postal_code }}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Recent Orders</h2>
+        {% if recent_orders %}
+          {% for order in recent_orders %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+              <div>
+                <a href="{% url 'store:order_detail' order.order_number %}" style="font-weight: 700;">{{ order.order_number }}</a>
+                <div style="font-size: 0.82rem; color: var(--muted);">{{ order.created_at|date:"M d, Y" }} &middot; ${{ order.total_amount }}</div>
+              </div>
+              <span class="pill pill-{{ order.status|lower }}">{{ order.status }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p style="color: var(--muted); font-size: 0.9rem;">You haven't placed any orders yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
