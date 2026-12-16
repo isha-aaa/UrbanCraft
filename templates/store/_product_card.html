@@ -1,0 +1,44 @@
+<article class="product-card">
+  <a href="{% url 'store:product_detail' product.slug %}" class="product-thumb">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" />
+    {% else %}
+      <div class="product-placeholder">{{ product.name|truncatechars:20 }}</div>
+    {% endif %}
+    {% if not product.in_stock %}
+      <span class="product-badge out">Out of Stock</span>
+    {% elif product.low_stock %}
+      <span class="product-badge low">Only {{ product.stock }} left</span>
+    {% elif product.is_featured %}
+      <span class="product-badge">Featured</span>
+    {% endif %}
+  </a>
+
+  <div class="product-body">
+    <div class="product-cat">{{ product.category.name|default:"General" }}</div>
+    <h3 class="product-title">
+      <a href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a>
+    </h3>
+    <p class="product-desc">{{ product.description }}</p>
+
+    <div class="product-footer">
+      <div>
+        <div class="product-price">${{ product.price }}</div>
+        <div class="stock-text {% if not product.in_stock %}out{% elif product.low_stock %}low{% endif %}">
+          {{ product.stock_status_label }}
+        </div>
+      </div>
+
+      {% if product.in_stock %}
+        <form action="{% url 'store:add_to_cart' product.pk %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="quantity" value="1" />
+          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          <button type="submit" class="btn btn-primary btn-sm">Add to Cart</button>
+        </form>
+      {% else %}
+        <button type="button" class="btn btn-outline btn-sm" disabled>Sold Out</button>
+      {% endif %}
+    </div>
+  </div>
+</article>
