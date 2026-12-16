@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — UrbanCart{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom: 18px; font-size: 0.88rem; color: var(--muted);">
+      <a href="{% url 'store:home' %}">Home</a> &rsaquo;
+      <a href="{% url 'store:product_list' %}">Shop</a>
+      {% if product.category %}
+        &rsaquo; <a href="{% url 'store:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+      {% endif %}
+      &rsaquo; <span style="color: var(--ink); font-weight: 600;">{{ product.name }}</span>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-image">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+        {% else %}
+          <div class="product-placeholder">{{ product.name }}</div>
+        {% endif %}
+      </div>
+
+      <div class="detail-info">
+        <div class="product-cat">{{ product.category.name|default:"General" }}</div>
+        <h1>{{ product.name }}</h1>
+
+        <div class="detail-meta">
+          {% if product.in_stock %}
+            <span class="pill pill-active">{{ product.stock_status_label }}</span>
+          {% else %}
+            <span class="pill pill-cancelled">Out of Stock</span>
+          {% endif %}
+          {% if product.is_featured %}
+            <span class="pill pill-processing">Featured Item</span>
+          {% endif %}
+        </div>
+
+        <div class="detail-price">${{ product.price }}</div>
+
+        <p style="color: var(--ink-secondary); margin: 0 0 22px; white-space: pre-line;">{{ product.description }}</p>
+
+        {% if product.in_stock %}
+          <form action="{% url 'store:add_to_cart' product.pk %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'store:cart' %}" />
+            <div class="qty-row">
+              <div>
+                <label for="qtyInput" style="display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px;">Quantity</label>
+                <input
+                  id="qtyInput"
+                  type="number"
+                  name="quantity"
+                  value="1"
+                  min="1"
+                  max="{{ product.stock }}"
+                  class="qty-input"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg" style="margin-top: 18px;">
+                Add to Cart
+              </button>
+            </div>
+          </form>
+        {% else %}
+          <button type="button" class="btn btn-outline btn-lg" disabled>Currently Out of Stock</button>
+        {% endif %}
+
+        <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.88rem; color: var(--muted);">
+          <div><strong>Shipping:</strong> Free standard shipping on orders over $100 ($5 flat rate otherwise).</div>
+          <div style="margin-top: 6px;"><strong>Payment Options:</strong> Cash on Delivery, bKash, Nagad, Bank Transfer, or Card.</div>
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+      <div style="margin-top: 48px;">
+        <div class="section-header">
+          <div>
+            <h2>Related Products</h2>
+            <p>More items from {{ product.category.name }}.</p>
+          </div>
+        </div>
+        <div class="product-grid">
+          {% for product in related_products %}
+            {% include "store/_product_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
