@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — UrbanCart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body style="background: linear-gradient(135deg, #0f172a, #1e293b); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;">
+  <div style="width: 100%; max-width: 430px;">
+    <div style="text-align: center; margin-bottom: 24px;">
+      <a class="brand" href="{% url 'store:home' %}" style="color: #fff; justify-content: center;">
+        <span class="brand-mark">U</span>
+        <span>UrbanCart Admin</span>
+      </a>
+    </div>
+
+    <div class="card">
+      <h1 style="margin: 0 0 6px; font-size: 1.45rem;">Administrator Sign In</h1>
+      <p style="margin: 0 0 20px; color: var(--muted); font-size: 0.9rem;">
+        Enter your staff credentials to manage products, orders, stock, and customers.
+      </p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors|join:", " }}</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+        <div class="form-group">
+          <label for="{{ form.username.id_for_label }}">Admin Username</label>
+          {{ form.username }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Sign In to Dashboard</button>
+      </form>
+
+      <p style="text-align: center; margin: 18px 0 0; font-size: 0.86rem;">
+        <a href="{% url 'store:home' %}" style="color: var(--muted);">&larr; Return to Storefront</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>
