@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — UrbanCart{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-wrap wide">
+    <div class="card">
+      <h1 style="margin: 0 0 6px; font-size: 1.6rem;">Create your UrbanCart account</h1>
+      <p style="margin: 0 0 22px; color: var(--muted); font-size: 0.92rem;">
+        Register once for faster checkout and easy order tracking.
+      </p>
+
+      {% if form.errors %}
+        <div class="alert alert-danger" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+          <strong>Please fix the following to create your account:</strong>
+          <ul style="margin: 0; padding-left: 18px;">
+            {% for field in form %}
+              {% for error in field.errors %}
+                <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="{{ form.first_name.id_for_label }}">First Name *</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div class="form-errors">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.last_name.id_for_label }}">Last Name *</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div class="form-errors">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Username *</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="form-errors">{{ form.username.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">Email Address *</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="form-errors">{{ form.email.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">Phone Number *</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="form-errors">{{ form.phone.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.city.id_for_label }}">City</label>
+            {{ form.city }}
+          </div>
+          <div class="form-group full">
+            <label for="{{ form.address.id_for_label }}">Shipping Address</label>
+            {{ form.address }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.password1.id_for_label }}">Password *</label>
+            {{ form.password1 }}
+            <div class="form-help">Minimum 6 characters.</div>
+            {% if form.password1.errors %}<div class="form-errors">{{ form.password1.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.password2.id_for_label }}">Confirm Password *</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<div class="form-errors">{{ form.password2.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 8px;">Create Account</button>
+      </form>
+
+      <p style="text-align: center; margin: 20px 0 0; font-size: 0.9rem; color: var(--muted);">
+        Already have an account?
+        <a href="{% url 'store:login' %}" style="color: var(--accent); font-weight: 700;">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
