@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}UrbanCart — Shop Modern Essentials Online{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-card">
+      <div>
+        <span class="hero-eyebrow">New Season Collection</span>
+        <h1>Everyday essentials designed for modern urban life.</h1>
+        <p>
+          Explore curated electronics, apparel, footwear, accessories, and home living products
+          with transparent pricing, live stock availability, and seamless checkout.
+        </p>
+        <div class="hero-actions">
+          <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">Shop All Products</a>
+          {% if not user.is_authenticated %}
+            <a href="{% url 'store:register' %}" class="btn btn-outline btn-lg" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.25);">
+              Create Free Account
+            </a>
+          {% else %}
+            <a href="{% url 'store:order_list' %}" class="btn btn-outline btn-lg" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.25);">
+              View My Orders
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat-box">
+          <strong>{{ categories|length }}+</strong>
+          <span>Curated Categories</span>
+        </div>
+        <div class="hero-stat-box">
+          <strong>100%</strong>
+          <span>Real-Time Stock Tracking</span>
+        </div>
+        <div class="hero-stat-box">
+          <strong>Free</strong>
+          <span>Shipping Over $100</span>
+        </div>
+        <div class="hero-stat-box">
+          <strong>Fast</strong>
+          <span>Simple Order Checkout</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Shop by Category</h2>
+        <p>Browse our organized collections to find exactly what you need.</p>
+      </div>
+      <a href="{% url 'store:product_list' %}" class="btn btn-outline btn-sm">View Full Catalog &rarr;</a>
+    </div>
+
+    <div class="category-grid">
+      {% for cat in categories %}
+        <a class="category-card" href="{% url 'store:product_list' %}?category={{ cat.slug }}">
+          <div class="category-icon">{{ cat.name|slice:":2"|upper }}</div>
+          <h3>{{ cat.name }}</h3>
+          <span>{{ cat.active_product_count }} item{{ cat.active_product_count|pluralize }}</span>
+        </a>
+      {% empty %}
+        <p style="color: var(--muted);">No categories available yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Featured Products</h2>
+        <p>Handpicked customer favorites ready to ship.</p>
+      </div>
+      <a href="{% url 'store:product_list' %}" class="btn btn-outline btn-sm">Browse All &rarr;</a>
+    </div>
+
+    {% if featured_products %}
+      <div class="product-grid">
+        {% for product in featured_products %}
+          {% include "store/_product_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No featured products yet</h3>
+        <p>Check out our full catalog to explore all available items.</p>
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary">Explore Catalog</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Latest Arrivals</h2>
+        <p>Fresh additions to the UrbanCart store.</p>
+      </div>
+      <a href="{% url 'store:product_list' %}?sort=newest" class="btn btn-outline btn-sm">See All New &rarr;</a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in latest_products %}
+        {% include "store/_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="trust-grid">
+      <div class="trust-card">
+        <h4>Verified Inventory</h4>
+        <p>Every product shows live available stock so you can order with confidence.</p>
+      </div>
+      <div class="trust-card">
+        <h4>Flexible Payment Options</h4>
+        <p>Choose Cash on Delivery, bKash, Nagad, Bank Transfer, or Card at checkout.</p>
+      </div>
+      <div class="trust-card">
+        <h4>Clear Order Status</h4>
+        <p>Review all previous orders and check status updates anytime from your account.</p>
+      </div>
+      <div class="trust-card">
+        <h4>Secure Accounts</h4>
+        <p>Protected authentication, password hashing, and CSRF safeguards across every form.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
