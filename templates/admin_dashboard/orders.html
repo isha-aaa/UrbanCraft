@@ -1,0 +1,74 @@
+{% extends "admin_dashboard/base_admin.html" %}
+
+{% block title %}Orders — UrbanCart Admin{% endblock %}
+{% block page_heading %}Customer Orders{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px;">
+    <form method="get" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+      <input type="search" name="q" value="{{ query }}" placeholder="Order #, customer, phone..." class="form-control" style="width: 240px;" />
+      <select name="status" class="form-control" style="width: 170px;">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-dark btn-sm">Filter</button>
+      {% if query or selected_status %}
+        <a href="{% url 'store:admin_orders' %}" class="btn btn-outline btn-sm">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if orders %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><strong>{{ order.order_number }}</strong></td>
+              <td>
+                <div style="font-weight: 600;">{{ order.full_name }}</div>
+                <div style="font-size: 0.8rem; color: var(--muted);">{{ order.email }}</div>
+              </td>
+              <td>{{ order.created_at|date:"M d, Y" }}</td>
+              <td>{{ order.total_items }}</td>
+              <td><strong>${{ order.total_amount }}</strong></td>
+              <td>
+                {% if order.payment %}
+                  <div style="font-size: 0.84rem;">{{ order.payment.payment_method }}</div>
+                  <span class="pill pill-{{ order.payment.payment_status|lower }}">{{ order.payment.payment_status }}</span>
+                {% else %}
+                  &mdash;
+                {% endif %}
+              </td>
+              <td><span class="pill pill-{{ order.status|lower }}">{{ order.status }}</span></td>
+              <td style="text-align: right;">
+                <a href="{% url 'store:admin_order_detail' order.pk %}" class="btn btn-outline btn-sm">Update</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No orders found</h3>
+      <p>Customer orders will appear here as soon as they are placed.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
