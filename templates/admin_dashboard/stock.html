@@ -1,0 +1,64 @@
+{% extends "admin_dashboard/base_admin.html" %}
+
+{% block title %}Stock Manager — UrbanCart Admin{% endblock %}
+{% block page_heading %}Product Stock Manager{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="{% url 'store:admin_stock' %}" class="btn btn-sm {% if filter_type == 'all' %}btn-dark{% else %}btn-outline{% endif %}">All Products</a>
+      <a href="{% url 'store:admin_stock' %}?filter=low" class="btn btn-sm {% if filter_type == 'low' %}btn-dark{% else %}btn-outline{% endif %}">Low Stock (&le; 5)</a>
+      <a href="{% url 'store:admin_stock' %}?filter=out" class="btn btn-sm {% if filter_type == 'out' %}btn-dark{% else %}btn-outline{% endif %}">Out of Stock (0)</a>
+    </div>
+    <a href="{% url 'store:admin_product_create' %}" class="btn btn-primary btn-sm">+ Add Product</a>
+  </div>
+
+  {% if products %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Current Status</th>
+            <th style="width: 240px;">Update Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+            <tr>
+              <td><strong>{{ product.name }}</strong></td>
+              <td>{{ product.category.name|default:"—" }}</td>
+              <td>${{ product.price }}</td>
+              <td>
+                {% if product.stock == 0 %}
+                  <span class="pill pill-cancelled">Out of Stock</span>
+                {% elif product.stock <= 5 %}
+                  <span class="pill pill-pending">Low ({{ product.stock }})</span>
+                {% else %}
+                  <span class="pill pill-active">In Stock ({{ product.stock }})</span>
+                {% endif %}
+              </td>
+              <td>
+                <form action="{% url 'store:admin_stock_update' product.pk %}" method="post" style="display: flex; gap: 8px; align-items: center;">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                  <input type="number" name="stock" value="{{ product.stock }}" min="0" class="form-control" style="width: 95px; padding: 7px 10px;" />
+                  <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No products in this stock view</h3>
+      <p>Switch filters to view all products.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
