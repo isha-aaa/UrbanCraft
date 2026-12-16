@@ -1,0 +1,74 @@
+{% extends "admin_dashboard/base_admin.html" %}
+
+{% block title %}Customers — UrbanCart Admin{% endblock %}
+{% block page_heading %}Manage Customers{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px;">
+    <form method="get" style="display: flex; gap: 10px; align-items: center;">
+      <input type="search" name="q" value="{{ query }}" placeholder="Search name, email, phone..." class="form-control" style="width: 260px;" />
+      <button type="submit" class="btn btn-dark btn-sm">Search</button>
+      {% if query %}
+        <a href="{% url 'store:admin_customers' %}" class="btn btn-outline btn-sm">Clear</a>
+      {% endif %}
+    </form>
+    <span style="font-size: 0.9rem; color: var(--muted);">Total Customers: <strong>{{ customers|length }}</strong></span>
+  </div>
+
+  {% if customers %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Contact</th>
+            <th>City</th>
+            <th>Orders</th>
+            <th>Total Spent</th>
+            <th>Status</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+            <tr>
+              <td>
+                <div style="font-weight: 700;">{{ c.get_full_name|default:c.username }}</div>
+                <div style="font-size: 0.8rem; color: var(--muted);">@{{ c.username }} &middot; Joined {{ c.date_joined|date:"M d, Y" }}</div>
+              </td>
+              <td>
+                <div>{{ c.email|default:"—" }}</div>
+                <div style="font-size: 0.82rem; color: var(--muted);">{{ c.profile.phone|default:"—" }}</div>
+              </td>
+              <td>{{ c.profile.city|default:"—" }}</td>
+              <td>{{ c.order_count }}</td>
+              <td><strong>${{ c.total_spent|default:"0.00"|floatformat:2 }}</strong></td>
+              <td>
+                {% if c.is_active %}
+                  <span class="pill pill-active">Active</span>
+                {% else %}
+                  <span class="pill pill-inactive">Inactive</span>
+                {% endif %}
+              </td>
+              <td style="text-align: right;">
+                <form action="{% url 'store:admin_customer_toggle' c.pk %}" method="post" style="display: inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline btn-sm">
+                    {% if c.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No customers found</h3>
+      <p>Registered customer accounts will appear here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
