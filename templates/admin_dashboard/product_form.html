@@ -1,0 +1,69 @@
+{% extends "admin_dashboard/base_admin.html" %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Product — UrbanCart Admin{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Product: {{ product.name }}{% else %}Add New Product{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 780px;">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="{{ form.name.id_for_label }}">Product Name *</label>
+        {{ form.name }}
+        {% if form.name.errors %}<div class="form-errors">{{ form.name.errors|join:", " }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.category.id_for_label }}">Category</label>
+        {{ form.category }}
+        {% if form.category.errors %}<div class="form-errors">{{ form.category.errors|join:", " }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.price.id_for_label }}">Price ($) *</label>
+        {{ form.price }}
+        {% if form.price.errors %}<div class="form-errors">{{ form.price.errors|join:", " }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.stock.id_for_label }}">Stock Quantity *</label>
+        {{ form.stock }}
+        {% if form.stock.errors %}<div class="form-errors">{{ form.stock.errors|join:", " }}</div>{% endif %}
+      </div>
+
+      <div class="form-group full">
+        <label for="{{ form.description.id_for_label }}">Description *</label>
+        {{ form.description }}
+        {% if form.description.errors %}<div class="form-errors">{{ form.description.errors|join:", " }}</div>{% endif %}
+      </div>
+
+      <div class="form-group full">
+        <label for="{{ form.image.id_for_label }}">Product Image</label>
+        {{ form.image }}
+        {% if is_edit and product.image %}
+          <div style="margin-top: 10px;">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 140px; height: 105px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border);" />
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+        {{ form.is_featured }}
+        <label for="{{ form.is_featured.id_for_label }}" style="margin: 0; cursor: pointer;">Show in Featured Products</label>
+      </div>
+
+      <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+        {{ form.is_active }}
+        <label for="{{ form.is_active.id_for_label }}" style="margin: 0; cursor: pointer;">Active (visible in store)</label>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-top: 14px;">
+      <button type="submit" class="btn btn-primary">{% if is_edit %}Save Changes{% else %}Create Product{% endif %}</button>
+      <a href="{% url 'store:admin_products' %}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
