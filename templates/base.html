@@ -1,0 +1,145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}UrbanCart — Modern Online Shopping{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <span>Free shipping on orders over $100 &middot; Quality essentials delivered fast</span>
+      <div>
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'store:admin_dashboard' %}">Admin Dashboard</a>
+        {% else %}
+          <a href="{% url 'store:admin_login' %}">Admin Portal</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="{% url 'store:home' %}">
+        <span class="brand-mark">U</span>
+        <span>UrbanCart</span>
+      </a>
+
+      <form class="nav-search" action="{% url 'store:product_list' %}" method="get" role="search">
+        <input
+          type="search"
+          name="q"
+          value="{{ query|default:'' }}"
+          placeholder="Search products by name..."
+          aria-label="Search products"
+        />
+        <button type="submit">Search</button>
+      </form>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobileMenuBtn"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+      >
+        &#9776;
+      </button>
+
+      <nav class="nav-links" id="navLinks">
+        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'store:home' %}">Home</a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}" href="{% url 'store:product_list' %}">Shop</a>
+        {% if user.is_authenticated %}
+          {% if user.is_staff or user.is_superuser %}
+            <a class="btn btn-dark btn-sm" href="{% url 'store:admin_dashboard' %}">Admin Dashboard</a>
+          {% endif %}
+          <a class="nav-link {% if request.resolver_match.url_name == 'order_list' %}active{% endif %}" href="{% url 'store:order_list' %}">My Orders</a>
+          <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'store:profile' %}">{{ user.first_name|default:user.username }}</a>
+          <form class="logout-form" action="{% url 'store:logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="nav-logout-btn">Logout</button>
+          </form>
+        {% else %}
+          <a class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'store:login' %}">Login</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'store:register' %}">Sign Up</a>
+        {% endif %}
+
+        <a class="cart-pill" href="{% url 'store:cart' %}">
+          <span>Cart</span>
+          <span class="cart-badge">{{ cart_item_count }}</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container messages-wrap">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">
+          <span>{{ message }}</span>
+          <button type="button" class="alert-close" aria-label="Close">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="{% url 'store:home' %}" style="color: #ffffff; margin-bottom: 12px;">
+            <span class="brand-mark">U</span>
+            <span>UrbanCart</span>
+          </a>
+          <p style="font-size: 0.88rem; color: #94a3b8; margin: 10px 0 0; max-width: 300px;">
+            Modern everyday essentials curated for quality, comfort, and reliability. Built with Django and MySQL.
+          </p>
+        </div>
+        <div>
+          <h4>Shop Categories</h4>
+          <ul>
+            {% for cat in nav_categories|slice:":5" %}
+              <li><a href="{% url 'store:product_list' %}?category={{ cat.slug }}">{{ cat.name }}</a></li>
+            {% empty %}
+              <li><a href="{% url 'store:product_list' %}">All Products</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <h4>Customer Care</h4>
+          <ul>
+            <li><a href="{% url 'store:product_list' %}">Browse Catalog</a></li>
+            <li><a href="{% url 'store:cart' %}">Shopping Cart</a></li>
+            <li><a href="{% url 'store:order_list' %}">Order History</a></li>
+            <li><a href="{% url 'store:profile' %}">My Profile</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Management</h4>
+          <ul>
+            <li><a href="{% url 'store:admin_login' %}">Admin Dashboard</a></li>
+            <li><a href="{% url 'store:register' %}">Create Account</a></li>
+            <li><a href="{% url 'store:login' %}">Customer Login</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; {% now "Y" %} UrbanCart. All rights reserved.</span>
+        <span>SWE Project &middot; Django &amp; MySQL</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
