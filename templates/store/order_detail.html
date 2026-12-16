@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }} — UrbanCart{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1>Order {{ order.order_number }}</h1>
+        <p>Placed on {{ order.created_at|date:"F d, Y \a\t h:i A" }}</p>
+      </div>
+      <a href="{% url 'store:order_list' %}" class="btn btn-outline btn-sm">&larr; Back to My Orders</a>
+    </div>
+
+    <div class="two-col-layout">
+      <div class="card">
+        <h2 class="card-title">Order Items</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in order.items.all %}
+                <tr>
+                  <td>
+                    {% if item.product %}
+                      <a href="{% url 'store:product_detail' item.product.slug %}" style="font-weight: 600;">{{ item.product_name }}</a>
+                    {% else %}
+                      <strong>{{ item.product_name }}</strong>
+                    {% endif %}
+                  </td>
+                  <td>${{ item.unit_price }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td><strong>${{ item.line_total }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="summary-row total" style="margin-top: 16px;">
+          <span>Order Total</span>
+          <span>${{ order.total_amount }}</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="card">
+          <h2 class="card-title">Status &amp; Payment</h2>
+          <div class="summary-row">
+            <span>Order Status</span>
+            <span class="pill pill-{{ order.status|lower }}">{{ order.status }}</span>
+          </div>
+          {% if order.payment %}
+            <div class="summary-row">
+              <span>Payment Method</span>
+              <strong>{{ order.payment.payment_method }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Payment Status</span>
+              <span class="pill pill-{{ order.payment.payment_status|lower }}">{{ order.payment.payment_status }}</span>
+            </div>
+            {% if order.payment.transaction_reference %}
+              <div class="summary-row">
+                <span>Reference</span>
+                <strong>{{ order.payment.transaction_reference }}</strong>
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Shipping Address</h2>
+          <p style="margin: 0; font-size: 0.92rem; color: var(--ink-secondary); line-height: 1.7;">
+            <strong>{{ order.full_name }}</strong><br />
+            {{ order.shipping_address }}<br />
+            {{ order.city }}{% if order.postal_code %}, {{ order.postal_code }}{% endif %}<br />
+            Phone: {{ order.phone }}<br />
+            Email: {{ order.email }}
+          </p>
+          {% if order.notes %}
+            <p style="margin: 12px 0 0; font-size: 0.86rem; color: var(--muted);">
+              <strong>Notes:</strong> {{ order.notes }}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
