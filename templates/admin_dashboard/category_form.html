@@ -1,0 +1,33 @@
+{% extends "admin_dashboard/base_admin.html" %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Category — UrbanCart Admin{% endblock %}
+{% block page_heading %}{% if is_edit %}Edit Category: {{ category.name }}{% else %}Add New Category{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px;">
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="{{ form.name.id_for_label }}">Category Name *</label>
+      {{ form.name }}
+      {% if form.name.errors %}<div class="form-errors">{{ form.name.errors|join:", " }}</div>{% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.icon.id_for_label }}">Icon Label (Optional)</label>
+      {{ form.icon }}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.description.id_for_label }}">Description</label>
+      {{ form.description }}
+    </div>
+
+    <div style="display: flex; gap: 12px;">
+      <button type="submit" class="btn btn-primary">{% if is_edit %}Save Changes{% else %}Create Category{% endif %}</button>
+      <a href="{% url 'store:admin_categories' %}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
