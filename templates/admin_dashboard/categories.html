@@ -1,0 +1,52 @@
+{% extends "admin_dashboard/base_admin.html" %}
+
+{% block title %}Categories — UrbanCart Admin{% endblock %}
+{% block page_heading %}Manage Categories{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 class="card-title" style="margin: 0;">Product Categories ({{ categories|length }})</h2>
+    <a href="{% url 'store:admin_category_create' %}" class="btn btn-primary">+ Add Category</a>
+  </div>
+
+  {% if categories %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Category Name</th>
+            <th>Slug</th>
+            <th>Products</th>
+            <th>Description</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cat in categories %}
+            <tr>
+              <td><strong>{{ cat.name }}</strong></td>
+              <td><code>{{ cat.slug }}</code></td>
+              <td>{{ cat.product_count }}</td>
+              <td style="color: var(--muted); max-width: 320px;">{{ cat.description|truncatechars:70|default:"—" }}</td>
+              <td style="text-align: right; white-space: nowrap;">
+                <a href="{% url 'store:admin_category_edit' cat.pk %}" class="btn btn-outline btn-sm">Edit</a>
+                <form action="{% url 'store:admin_category_delete' cat.pk %}" method="post" style="display: inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm" data-confirm="Delete category '{{ cat.name }}'?">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No categories created</h3>
+      <p>Create categories to organize your product catalog.</p>
+      <a href="{% url 'store:admin_category_create' %}" class="btn btn-primary">+ Add Category</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
